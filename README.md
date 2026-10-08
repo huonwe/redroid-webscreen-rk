@@ -6,64 +6,6 @@
 
 ## ~~1. Preparation~~ (You don't need to do it if you are using latest `cnflysky/redroid-rk3588:lineage-20`)
 
-`sudo nano /usr/local/bin/redroid-init.sh`
-```bash
-#!/bin/bash
-
-# --- 1. BinderFS  ---
-mkdir -p /dev/binderfs
-
-if ! mountpoint -q /dev/binderfs; then
-    mount -t binder binder /dev/binderfs
-fi
-
-chmod 666 /dev/binderfs/binder
-chmod 666 /dev/binderfs/hwbinder
-chmod 666 /dev/binderfs/vndbinder
-
-# --- 2. DMA Heap Fix (Out of Memory / No such file) ---
-if [ -e /dev/dma_heap/reserved ]; then
-    chmod 666 /dev/dma_heap/reserved
-    
-    # If you already have linux,cma and system-uncached-dma32, comment following lines
-    # -------------
-    rm -f /dev/dma_heap/linux,cma
-    ln -s reserved /dev/dma_heap/linux,cma
-    
-    rm -f /dev/dma_heap/system-uncached-dma32
-    ln -s system-uncached /dev/dma_heap/system-uncached-dma32
-    # -------------
-    
-    chmod 666 /dev/dma_heap/*
-fi
-
-echo "Redroid environment initialized successfully."
-```
-
-`sudo chmod +x /usr/local/bin/redroid-init.sh`
-
-`sudo nano /etc/systemd/system/redroid-init.service`
-
-```bash
-[Unit]
-Description=Initialize Redroid Environment (BinderFS & DMA Heaps)
-Before=docker.service
-After=local-fs.target
-
-[Service]
-Type=oneshot
-ExecStart=/usr/local/bin/redroid-init.sh
-RemainAfterExit=yes
-
-[Install]
-WantedBy=multi-user.target
-```
-`sudo systemctl daemon-reload`
-
-`sudo systemctl enable redroid-init.service`
-
-`sudo systemctl start redroid-init.service`
-
 ## 2. Docker Compose Config
 ```yaml
 services:
