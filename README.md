@@ -40,9 +40,7 @@ services:
     network_mode: host
     volumes:
       - /dev/bus/usb:/dev/bus/usb
-    environment:
-      # - PORT=8079
-      - PIN=123456
+      - ./data:/webscreen/data
 
 
 networks:
